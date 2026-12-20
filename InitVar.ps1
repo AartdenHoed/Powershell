@@ -20,7 +20,7 @@ $msglist = @()
 
  
 try {
-    $Version = " -- Version: 14.1"
+    $Version = " -- Version: 14.2"
     $Node = " -- Node: " + $env:COMPUTERNAME
     $d = Get-Date
     $Datum = " -- Date: " + $d.ToString("dd-MM-yyyy")
@@ -288,6 +288,13 @@ try {
                                        Name = $rpname }
     Remove-Variable -Name "ADHC_RestorePoint" -force -ErrorAction SilentlyContinue
     Set-Variable -Name "ADHC_RestorePoint" -Value $rp -Option readonly -Scope global -Description "Restore Point report" -force
+
+    $swdir = "SoftwareInventory\"
+    $swname = $ADHC_Computer + "_SoftwareInventory.txt"
+    $sw = [PSCustomObject] [ordered] @{Directory = $swdir;
+                                       Name = $swname }
+    Remove-Variable -Name "ADHC_SoftwareInventory" -force -ErrorAction SilentlyContinue
+    Set-Variable -Name "ADHC_SoftwareInventory" -Value $sw -Option readonly -Scope global -Description "Software inventory output file" -force
     
     $movdir = "MovieIsoCheck\" 
     $movname = $ADHC_Computer + "_MovieIsoCheck.txt"
@@ -506,7 +513,7 @@ try {
     $wmictemp2 = $wmictemp.Replace("\\","/")
     $sympapgm = "C:\AdHC\WmicPgm\WMIC 3.PYW"
 
-    $PythonArgCreate = '"' + $sympapgm + '" "--mode=Create" "--outputdir=' + $wmicdir + '"'
+    $PythonArgCreate = '"' + $sympapgm + '" "--mode=Create" "--outputdir=' + $wmicdir + '"'    
  
     Remove-Variable -Name "ADHC_WmicDirectory" -force -ErrorAction SilentlyContinue
     Set-Variable -Name "ADHC_WmicDirectory" -Value $wmicdir2 -Option readonly -Scope global -Description "Wmic OUTPUT directory" -force
