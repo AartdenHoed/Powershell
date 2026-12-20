@@ -113,6 +113,7 @@ try {
 }
 
 # Exporteren naar CSV voor analyse
-$Output | Sort-Object Name | Export-Csv -Path "C:\Users\ADHC\Downloads\SoftwareInventory_$(Get-Date -Format 'yyyyMMdd_HHmmss').csv" -NoTypeInformation -Encoding UTF8 -Delimiter ';'
+$outp = "C:\Users\ADHC\Downloads\SoftwareInventoryORG.csv"
+$Output | Sort-Object Name | Export-Csv -Path $outp -NoTypeInformation -Encoding UTF8 -Delimiter ';'
 
-Write-Host "Inventory voltooid. Bestand opgeslagen als: SoftwareInventory_$(Get-Date -Format 'yyyyMMdd_HHmmss').csv"
+Write-Host "Inventory voltooid. Bestand opgeslagen als: $outp"
