@@ -8,7 +8,7 @@ $InformationPreference = "Continue"
 $WarningPreference = "Continue"
 $ErrorActionPreference = "Stop"
 $myhost = $ADHC_Computer.ToUpper()
-$ScriptVersion = " -- Version: 1.0"
+$ScriptVersion = " -- Version: 1.0.7"
 
 function Report ([string]$level, [string]$line, [object]$Obj, [string]$file ) {
     switch ($level) {
@@ -148,7 +148,7 @@ try {
                     Name        = $pkg.Name
                     Version     = $pkg.Version
                     Vendor      = "Unknown"
-                    InstallDate = $null
+                    InstallDate = "20000101"
                     InstallLocation = $pkg.Source
                     Computer    = $env:COMPUTERNAME
                     TimeStamp   = $dt            
@@ -255,7 +255,7 @@ try {
                     Name        = $name
                     Version     = $app.Version
                     Vendor      = $lev
-                    InstallDate = $null # Appx geeft installatie datum vaak niet direct in deze vorm
+                    InstallDate = "20000101" # Appx geeft installatie datum vaak niet direct in deze vorm
                     InstallLocation = $app.InstallLocation
                     Computer    = $env:COMPUTERNAME
                     TimeStamp   = $dt       
@@ -273,6 +273,8 @@ try {
    
         $swlist = $templist | Sort-Object -Property Name,Version,Order
         $SoftwareList = @()
+        $now = Get-Date
+        $yyyymmdd = $now.ToString("yyyyMMdd").TrimEnd()      
 
         # DUMP de volledige lijst naar CSV voor debugging purposes
         $csvfile = $ADHC_WmicDirectory + "WMIC_" + $myhost.Replace("-","_") + "_" + $yyyymmdd + ".csv"
@@ -316,7 +318,7 @@ try {
                             }
                     $SoftwareList += $unique  
                     $origin = '' 
-                    $uvendor = "n/a"                  
+                    $uvendor = "*** Unknown ***"                  
                 }
                         
                 $first = $false
@@ -435,10 +437,13 @@ try {
                         
             foreach ($entry in $softwarelist) {
                 if (!$entry.InstallDate) {
-                    $entry.InstallDate = "n/a" 
+                    $entry.InstallDate = "20000101" 
                 }
-                if (!$entry.InstalLocation) {
+                if (!$entry.InstallLocation) {
                     $entry.InstallLocation = "n/a" 
+                }
+                if (!$entry.Version) {
+                    $entry.Version = "n/a" 
                 }
                 $record = $entry.Computer.Padright($complen+2, " ") +
                         $entry.Timestamp.ToString("yyyy-MM-dd HH:mm:ss").Padright($timelen+2, " ") +
@@ -467,8 +472,7 @@ try {
     # copy tempfile to definitive file if it has been created (host invokable)
     if (!$StatusObj.scripterror) {
              
-        $now = Get-Date
-        $yyyymmdd = $now.ToString("yyyyMMdd").TrimEnd()      
+       
         $ofile = $ADHC_WmicDirectory + "WMIC_" + $myhost.Replace("-","_") + "_" + $yyyymmdd + ".txt"
 
         if (Test-Path $ofile) {
@@ -477,6 +481,8 @@ try {
         else {
             $action = 2
         }
+        $p = $myname.Split(".")
+        $process = $p[0]
 
         #ncopy inventory analyse file naar WMMIC directory
         $cm1 = & $ADHC_CopyMoveScript $swfile $ofile "MOVE" "REPLACE" "JSON" "WMIC,$process"  
