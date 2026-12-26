@@ -8,7 +8,8 @@ $InformationPreference = "Continue"
 $WarningPreference = "Continue"
 $ErrorActionPreference = "Stop"
 $myhost = $ADHC_Computer.ToUpper()
-$ScriptVersion = " -- Version: 1.0.7"
+$ScriptVersion = " -- Version: 1.0.8"
+$timestamp = Get-Date
 
 function Report ([string]$level, [string]$line, [object]$Obj, [string]$file ) {
     switch ($level) {
@@ -68,7 +69,7 @@ function Running-Elevated
 
  try {
     $Node = " -- Node: " + $env:COMPUTERNAME
-    $d = Get-Date
+    $d = $timestamp
     $Datum = " -- Date: " + $d.ToString("dd-MM-yyyy")
     $Tijd = " -- Time: " + $d.ToString("HH:mm:ss")
 
@@ -140,7 +141,7 @@ try {
             $Packages = Get-Package -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -ne "msu"}
             # 'Programs|Chocolatey|Npm|Pip' -or 
             #    $_.Name -ne $null}
-            $dt = Get-Date
+            
             foreach ($pkg in $Packages) {
                 $templist += [PSCustomObject]@{
                     Order       = 2
@@ -151,7 +152,7 @@ try {
                     InstallDate = "20000101"
                     InstallLocation = $pkg.Source
                     Computer    = $env:COMPUTERNAME
-                    TimeStamp   = $dt            
+                    TimeStamp   = $timestamp            
                 }
             }
     
@@ -172,7 +173,7 @@ try {
             "HKLM:\SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*",
             "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*"
         )
-        $dt = Get-Date
+        
         $pathno = 0
         foreach ($Path in $RegistryPaths) {
             try {
@@ -202,7 +203,7 @@ try {
                             InstallDate = $Props.InstallDate # Vaak YYYYMMDD formaat
                             InstallLocation = $Props.InstallLocation
                             Computer    = $env:COMPUTERNAME
-                            TimeStamp   = $dt                      
+                            TimeStamp   = $timestamp                     
                             }
                     }
                 }
@@ -219,7 +220,7 @@ try {
 
         # 3. Scan Appx (Store Apps) voor volledigheid
         try {
-            $dt = Get-Date
+            
             $Apps = Get-AppxPackage -AllUsers | Where-Object { $_.IsFramework -eq $false }
             foreach ($app in $Apps) {
                 $lev = $app | Get-AppxPackageManifest | % {$_.Package.Properties.PublisherDisplayName}
@@ -258,7 +259,7 @@ try {
                     InstallDate = "20000101" # Appx geeft installatie datum vaak niet direct in deze vorm
                     InstallLocation = $app.InstallLocation
                     Computer    = $env:COMPUTERNAME
-                    TimeStamp   = $dt       
+                    TimeStamp   = $timestamp       
                 }
             }
         } 
@@ -272,9 +273,8 @@ try {
         }
    
         $swlist = $templist | Sort-Object -Property Name,Version,Order
-        $SoftwareList = @()
-        $now = Get-Date
-        $yyyymmdd = $now.ToString("yyyyMMdd").TrimEnd()      
+        $SoftwareList = @()        
+        $yyyymmdd = $timestamp.ToString("yyyyMMdd").TrimEnd()      
 
         # DUMP de volledige lijst naar CSV voor debugging purposes
         $csvfile = $ADHC_WmicDirectory + "WMIC_" + $myhost.Replace("-","_") + "_" + $yyyymmdd + ".csv"
