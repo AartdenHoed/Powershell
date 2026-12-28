@@ -1,4 +1,4 @@
-﻿$ScriptVersion = " -- Version: 1.2.1"
+﻿$ScriptVersion = " -- Version: 1.2.2"
 # COMMON coding
 CLS
 $StatusOBJ = [PSCustomObject] [ordered] @{Scripterror = $false;
@@ -143,31 +143,38 @@ try {
 
         # Update info file (will be read by prtg sensor)
 
-        
-        if (!$crp.Count) {
-            $lastentry = $crp
-            $RP_count = 1
-            $realtime = [System.Management.ManagementDateTimeConverter]::ToDateTime($lastentry.CreationTime)             
-    
-            $r = $realtime.ToString("dd-MM-yyyy hh:mm:ss") + "|" + $lastentry.Description + "|" + $lastentry.EventType + "|" + $RP_count 
+        if (!$crp) {
+            $RP_count = 0
+            $r = "01-01-2000 00:00:00" + "|NOCRP|NOCRP|" + $RP_count
             Set-Content $RestorePointInfoFile $r -force
         }
         else {
-            $RP_count = $crp.Count
 
-            if ($RP_count -eq 0) {
-                
-                $r = "01-01-2000 00:00:00" + "|NotFound|NotFound|" + $RP_count 
-                Set-Content $RestorePointInfoFile $r -force
-            } 
-            else {
-
-                $lastentry = $crp[$cnt-1] 
-        
+            if (!$crp.Count) {
+                $lastentry = $crp
+                $RP_count = 1
                 $realtime = [System.Management.ManagementDateTimeConverter]::ToDateTime($lastentry.CreationTime)             
     
                 $r = $realtime.ToString("dd-MM-yyyy hh:mm:ss") + "|" + $lastentry.Description + "|" + $lastentry.EventType + "|" + $RP_count 
                 Set-Content $RestorePointInfoFile $r -force
+            }
+            else {
+                $RP_count = $crp.Count
+
+                if ($RP_count -eq 0) {
+                
+                    $r = "01-01-2000 00:00:00" + "|COUNTZERO|COUNTZERO|" + $RP_count 
+                    Set-Content $RestorePointInfoFile $r -force
+                } 
+                else {
+
+                    $lastentry = $crp[$cnt-1] 
+        
+                    $realtime = [System.Management.ManagementDateTimeConverter]::ToDateTime($lastentry.CreationTime)             
+    
+                    $r = $realtime.ToString("dd-MM-yyyy hh:mm:ss") + "|" + $lastentry.Description + "|" + $lastentry.EventType + "|" + $RP_count 
+                    Set-Content $RestorePointInfoFile $r -force
+                }
             }
         }
     }
